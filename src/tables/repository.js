@@ -41,4 +41,9 @@ async function largestSeats(branchId){
   return largest ? largest.seats : 0;
 }
 
-module.exports={branchExists, addBranch, tablesOf, table,largestSeats};
+/** The table's current seating is now this one.*/
+async function occupy( branchId, no, seatingId ) {
+  await Table.updateOne( { branchId, no }, { $set: { currentSeatingId: seatingId } } );
+}
+
+module.exports={branchExists, addBranch, tablesOf, table,largestSeats, occupy};
