@@ -38,4 +38,8 @@ async function markSeated( branchId, partyId, waitedMinutes ) {
   await Party.updateOne( { branchId, partyId }, { $set: { state: 'seated', waitedMinutes } } );
 }
 
-module.exports = { nextId, waitingCount, insert, byId, markSeated };
+async function setState(branchId, partyId, state, session) {
+  await Party.updateOne({ branchId, partyId }, { $set: { state } }, { session });
+}
+
+module.exports = { nextId, waitingCount, insert, byId, markSeated,setState };
