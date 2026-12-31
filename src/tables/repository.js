@@ -31,19 +31,19 @@ function tablesOf(branchId){
   return Table.find({ branchId }).sort({ no: 1 }).lean();
 }
 
-function table(branchId, no){
-  return Table.findOne({ branchId, no}).lean(); 
+function table(branchId, no,  session){
+  return Table.findOne({ branchId, no}).session(session).lean(); 
 }
 
 /**The most covers any table of the branch seats. */
-async function largestSeats(branchId){
-   const largest = await Table.findOne({ branchId }).sort({ seats: -1 }).lean();
+async function largestSeats(branchId,session){
+   const largest = await Table.findOne({ branchId }).sort({ seats: -1 }).session(session).lean();
   return largest ? largest.seats : 0;
 }
 
 /** The table's current seating is now this one.*/
-async function occupy( branchId, no, seatingId ) {
-  await Table.updateOne( { branchId, no }, { $set: { currentSeatingId: seatingId } } );
+async function occupy( branchId, no, seatingId,session ) {
+  await Table.updateOne( { branchId, no }, { $set: { currentSeatingId: seatingId } }, { session } );
 }
 
 /** The table is free again: no current seating, and when it was cleared. */
