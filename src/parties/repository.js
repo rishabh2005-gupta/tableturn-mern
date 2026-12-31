@@ -15,20 +15,6 @@ const Party = mongoose.model('Party', new mongoose.Schema({
   waitedMinutes:{ type: Number, default: null },
 }, { collection: 'parties' }));
 
-/** The next party id in the branch: 'W' and a number of at least three digits, W001 first.*/
-async function nextId(branchId,session) {
-  const count = await Party.countDocuments({ branchId }, { session });
-  return `W${String(count + 1).padStart(3, '0')}`;
-}
-
-function waitingCount(branchId,session) {
-  return Party.countDocuments({ branchId, state: 'waiting' }, { session });
-}
-
-async function insert(party,session) {
-  await Party.create([party],{ session });
-}
-
 function byId(branchId, partyId,session) {
   return Party.findOne({ branchId, partyId }).session(session).lean();
 }
@@ -42,4 +28,4 @@ async function setState(branchId, partyId, state, session) {
   await Party.updateOne({ branchId, partyId }, { $set: { state } }, { session });
 }
 
-module.exports = { nextId, waitingCount, insert, byId, markSeated,setState };
+module.exports = { Party, byId, markSeated, setState };
