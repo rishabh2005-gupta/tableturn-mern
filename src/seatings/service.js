@@ -5,6 +5,7 @@ const { NoSuchParty, NoSuchTable,AlreadySeated, TableNotCleared, TableTooSmall,
 const { wholeSecond, minutesBetween, iso } = require('../time');
 
 const BRANCH = 'Baner';
+const log = require('../log');
 
 function checkCanSeat(party, table, partyId, no) {
   if (!party) throw new NoSuchParty(partyId);
@@ -59,9 +60,13 @@ async function seatParty({ seatings, parties, tables, events, settings,clock }, 
 }
 
 function makeSeatingService({ seatings, parties, tables, events, settings,clock, inTransaction }) {
+  const deps= { seatings, parties, tables, events, settings, clock };
+  
   /** Seats a party at a table, in one transaction. */
   async function seat(request) {
-    return inTransaction((session) => seatParty({ seatings, parties, tables, events,settings, clock }, request, session));
+    const seated = await inTransaction((session) => seatParty(deps, request, session));
+    log.event('seated', seated.seatingId);
+    return seated;
   }
 
   /**

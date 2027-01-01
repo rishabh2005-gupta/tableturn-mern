@@ -1,7 +1,7 @@
 'use strict';
 const { PartyTooBig } = require('../errors');
 const { wholeSecond, iso } = require('../time');
-
+const log = require('../log');
 const BRANCH = 'Baner';
 
 function makeWaitlistService({ waitlist, tables, events, settings, clock, inTransaction }) {
@@ -27,6 +27,9 @@ function makeWaitlistService({ waitlist, tables, events, settings, clock, inTran
       ], session);
       return made;
     });
+    log.event('joined', party.partyId);
+    log.event('quoted', party.partyId);
+
     const { joinedAt } = party;
     return { 
     partyId: party.partyId, name, covers, position: party.position, joinedAt: iso(joinedAt), 

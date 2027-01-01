@@ -2,6 +2,7 @@
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const db = require('./db');
+const log =require('./log');
 const { document } = require('./openapi');
 const tableRepository = require('./tables/repository');
 const partyRepository = require('./parties/repository');
@@ -35,6 +36,7 @@ function createApp({ settings, clock }) {
   const seatings = makeSeatingService({seatings: seatingRepository, parties: partyRepository, tables: tableRepository, events: eventRepository,settings, 
   clock,inTransaction,
   });
+  app.use( log.requests);
   app.use(express.json());
   app.get('/openapi.json', (req, res) => res.json(document));
   // Up only while the database answers: a container check can trust it.
