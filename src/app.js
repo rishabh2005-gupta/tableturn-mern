@@ -29,9 +29,8 @@ function createApp({ settings, clock }) {
     repository: partyRepository, seatings: seatingRepository, events: eventRepository,
   });
 
-  const seatings = makeSeatingService({
-    seatings: seatingRepository, parties: partyRepository, tables: tableRepository, events: eventRepository, clock,
-    inTransaction,
+  const seatings = makeSeatingService({seatings: seatingRepository, parties: partyRepository, tables: tableRepository, events: eventRepository,settings, 
+  clock,inTransaction,
   });
   app.use(express.json());
   app.get('/openapi.json', (req, res) => res.json(document));

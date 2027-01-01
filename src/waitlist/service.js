@@ -33,7 +33,16 @@ function makeWaitlistService({ waitlist, tables, events, settings, clock, inTran
     quotedMinutes: party.quotedMinutes,quotedAt: iso(joinedAt)
     };
   }
-  return { join };
+
+  /** The live settings, read-only, with the most covers any table here seats.*/
+  async function currentSettings(){
+return {
+  defaultQuoteMinutes: settings.defaultQuoteMinutes, smallPartyUpgrade: settings.smallPartyUpgrade,
+  maxCovers: await tables.largestSeats(BRANCH),
+};
+  }
+
+  return { join , currentSettings };
 }
 
-module.exports = { makeWaitlistService };
+module.exports = { makeWaitlistService  };
