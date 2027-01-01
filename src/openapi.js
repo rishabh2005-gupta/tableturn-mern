@@ -3,8 +3,23 @@ const tables = require('./tables/docs');
 const waitlist = require('./waitlist/docs');
 const parties = require('./parties/docs');
 const seatings = require('./seatings/docs');
-
+const { ok, refusal, problem }= require('./docs');
 /** The OpenAPI 3 document, put together from each feature's own description. */
+const health={
+  '/healthz':{
+    get :{
+      tags:['health'],
+      summary : 'Up, and the database answers',
+      responses:{
+        200:ok('The app and its database are up',{ status: 'ok' }),
+        503:refusal('The database cannot be reached',
+        problem(503 ,'/errors/unavailable','Unavailable','The database cannot be reached',	'/healthz'))
+      }
+    }
+  }
+}
+
+
 const document = {
   openapi: '3.0.3',
   info: { title: 'TableTurn', version: '1.0.0', description: 'The waitlist and the floor of one restaurant branch.' },
@@ -14,8 +29,9 @@ const document = {
     { name: 'parties', description: 'One party and its history' },
     { name: 'seatings', description: 'Seating, leaving and clearing' },
     {name: 'settings',description: 'What the app was started with'},
+    { name :'health' , description :'Whether the app is up'},
   ],
-  paths: { ...tables.paths, ...waitlist.paths, ...parties.paths, ...seatings.paths },
+  paths: { ...tables.paths, ...waitlist.paths, ...parties.paths, ...seatings.paths ,...health},
 };
 
 module.exports = { document };

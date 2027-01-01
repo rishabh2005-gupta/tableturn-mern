@@ -111,7 +111,13 @@ class  Overtaking extends DomainError{
     }
 }
 
+class Unavailable extends DomainError {
+  constructor() {
+    super(503, '/errors/unavailable', 'Unavailable', 'The database cannot be reached');
+  }
+}
+
 module.exports = {
   DomainError, ValidationError, NoSuchBranch, NoSuchTable, PartyTooBig, NoSuchParty, TableTooSmall, AlreadySeated,
-  TableNotCleared, NoSuchSeating, AlreadyLeft, NotLeftYet, AlreadyCleared,Overtaking,
+  TableNotCleared, NoSuchSeating, AlreadyLeft, NotLeftYet, AlreadyCleared,Overtaking,Unavailable,
 };

@@ -1,7 +1,7 @@
 'use strict';
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
-const { inTransaction } = require('./db');
+const db = require('./db');
 const { document } = require('./openapi');
 const tableRepository = require('./tables/repository');
 const partyRepository = require('./parties/repository');
@@ -17,10 +17,12 @@ const { makePartyRouter } = require('./parties/router');
 const { makeSeatingService } = require('./seatings/service');
 const { makeSeatingRouter } = require('./seatings/router');
 const { makeLastRoute, errorHandler } = require('./errors/middleware');
-
+const { Unavailable } = require('./errors') ;
 /** Builds the Express app. It never connects to the database and never listens: server.js and tests do that. */
 function createApp({ settings, clock }) {
+ 
   const app = express();
+  const { inTransaction } =db ;
   const tables = makeTableService({ repository: tableRepository, seatings: seatingRepository, clock });
   const waitlist = makeWaitlistService({
     waitlist: waitlistRepository, tables: tableRepository, events: eventRepository, settings, clock, inTransaction,
@@ -29,11 +31,20 @@ function createApp({ settings, clock }) {
     repository: partyRepository, seatings: seatingRepository, events: eventRepository,
   });
 
+ 
   const seatings = makeSeatingService({seatings: seatingRepository, parties: partyRepository, tables: tableRepository, events: eventRepository,settings, 
   clock,inTransaction,
   });
   app.use(express.json());
   app.get('/openapi.json', (req, res) => res.json(document));
+  // Up only while the database answers: a container check can trust it.
+  app.get('/healthz',async (req, res) => {
+    await db.ping().catch(()=>{
+throw new Unavailable();
+    });
+    res.json({ status: 'ok' });
+    });
+    
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(document));
   app.use(makeTableRouter(tables));
   app.use(makeWaitlistRouter(waitlist));
